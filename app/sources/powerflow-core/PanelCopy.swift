@@ -30,6 +30,8 @@ public struct PanelCopy: Equatable, Sendable {
     public let adapter: NodeValue
     public let system: NodeValue
     public let battery: NodeValue
+    /// O valor da bateria não leva sinal: o sentido é um ícone.
+    public let batteryActivity: PanelState.BatteryActivity
     /// «Bateria · 52 %».
     public let batteryLabel: String
 
@@ -121,9 +123,10 @@ public struct PanelCopy: Equatable, Sendable {
         batteryLabel = text("n_battery") + " · " + percent
         let charge = format.watts(snapshot.adapterToBattery)
         let supply = format.watts(snapshot.batteryToSystem)
+        batteryActivity = panel.batteryActivity
         switch panel.batteryActivity {
-        case .charging:  self.battery = NodeValue(text: "+" + charge, isWord: false)
-        case .supplying: self.battery = NodeValue(text: "\u{2212}" + supply, isWord: false)
+        case .charging:  self.battery = NodeValue(text: charge, isWord: false)
+        case .supplying: self.battery = NodeValue(text: supply, isWord: false)
         case .idle:      self.battery = NodeValue(text: text("n_paused"), isWord: true)
         }
 

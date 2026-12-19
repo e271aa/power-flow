@@ -16,7 +16,7 @@ struct PanelTiles: View {
         HStack(spacing: PFSpace.tileGap) {
             // Mac sem bateria: as apps ficam com a largura toda.
             if let battery {
-                Button { open(.battery) } label: { BatteryTile(copy: battery, flow: panel.battery) }
+                Button { open(.battery) } label: { BatteryTile(copy: battery, flow: panel.battery, activity: panel.batteryActivity) }
                     .accessibilityLabel([panel.voBattery, battery.rowSummary].compactMap { $0 }.joined(separator: ". "))
             }
             let copy = AppsCopy(report: apps.report, systemAverage: apps.systemAverage)
@@ -33,13 +33,17 @@ struct PanelTiles: View {
 private struct BatteryTile: View {
     let copy: BatteryCopy
     let flow: PanelCopy.NodeValue
+    let activity: PanelState.BatteryActivity
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             TileTitle(L10n.string("r_batt"))
             Spacer(minLength: 0)
-            Text(copy.percent)
-                .pfType(.tile)
+            HStack(spacing: 7) {
+                Text(copy.percent)
+                    .pfType(.tile)
+                LevelChevrons(activity: activity)
+            }
             Text(flow.text)
                 .pfType(flow.isWord ? .secondary : .number)
                 .padding(.top, 1)

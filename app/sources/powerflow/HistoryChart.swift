@@ -440,8 +440,8 @@ struct HistoryChart: View {
                     readoutRow(format.watts(adapter), L10n.string("h_ad"), PFColor.green)
                     let battery = adapter - sample.system
                     if abs(battery) > 0.8 {
-                        readoutRow((battery > 0 ? "+" : "\u{2212}") + format.watts(abs(battery)),
-                                   L10n.string("h_bat"), PFColor.amber)
+                        readoutRow(format.watts(abs(battery)), L10n.string("h_bat"), PFColor.amber,
+                                   activity: battery > 0 ? .charging : .supplying)
                     }
                 }
             }
@@ -471,11 +471,13 @@ struct HistoryChart: View {
     }
 
     /// O valor primeiro, a série depois: quem aponta já sabe a série e quer o número.
-    private func readoutRow(_ value: String, _ label: String, _ color: Color) -> some View {
+    private func readoutRow(_ value: String, _ label: String, _ color: Color,
+                            activity: PanelState.BatteryActivity = .idle) -> some View {
         HStack(spacing: 5) {
             Capsule().fill(color).frame(width: 8, height: 3)
             Text(value).fontWeight(.semibold).foregroundStyle(PFColor.fg)
             Text(label).foregroundStyle(PFColor.fg2)
+            LevelChevrons(activity: activity, pulses: false)
         }
     }
 }

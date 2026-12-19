@@ -87,11 +87,14 @@ final class PanelCopyTests: XCTestCase {
         let charging = copy(.charging)
         XCTAssertEqual(charging.adapter, .init(text: "65,0\(nb)W", isWord: false))
         XCTAssertEqual(charging.system, .init(text: "36,1\(nb)W", isWord: false))
-        XCTAssertEqual(charging.battery, .init(text: "+28,9\(nb)W", isWord: false))
+        XCTAssertEqual(charging.battery, .init(text: "28,9\(nb)W", isWord: false))
         XCTAssertEqual(charging.batteryLabel, "Bateria · 52\(nb)%")
 
-        // O sinal de menos é o tipográfico, não o hífen.
-        XCTAssertEqual(copy(.assist).battery, .init(text: "\u{2212}12,2\(nb)W", isWord: false))
+        XCTAssertEqual(charging.batteryActivity, .charging)
+
+        // A fornecer, o número também é positivo: o sentido vem à parte.
+        XCTAssertEqual(copy(.assist).battery, .init(text: "12,2\(nb)W", isWord: false))
+        XCTAssertEqual(copy(.assist).batteryActivity, .supplying)
         XCTAssertEqual(copy(.battery).adapter, .init(text: "Desligado", isWord: true))
     }
 
@@ -125,7 +128,7 @@ final class PanelCopyTests: XCTestCase {
 
     func testOsMesmosEstadosEmIngles() {
         XCTAssertEqual(copy(.charging, language: "en").status, "charging, full in 1\(nb)h\(nb)5\(nb)min")
-        XCTAssertEqual(copy(.battery, language: "en").battery.text, "\u{2212}9.4\(nb)W")
+        XCTAssertEqual(copy(.battery, language: "en").battery.text, "9.4\(nb)W")
     }
 
     // MARK: - Os estados de teste são os do protótipo

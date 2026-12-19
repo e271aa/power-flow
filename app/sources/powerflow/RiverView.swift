@@ -126,9 +126,12 @@ struct RiverView: View {
     @ViewBuilder
     private func text(_ label: RiverLayout.Label) -> some View {
         let content = VStack(alignment: .leading, spacing: 0) {
-            Text(name(of: label.node))
-                .pfType(.secondary)
-                .foregroundStyle(PFColor.fg2)
+            HStack(spacing: 5) {
+                Text(name(of: label.node))
+                    .pfType(.secondary)
+                    .foregroundStyle(PFColor.fg2)
+                if label.node == .battery { LevelChevrons(activity: copy.batteryActivity) }
+            }
             Text(value(of: label))
                 .pfType(.value)
                 .monospacedDigit()
@@ -139,7 +142,12 @@ struct RiverView: View {
         .minimumScaleFactor(0.8)
         .accessibilityElement(children: .combine)
 
-        if label.node == .other { content.help(L10n.string("bd_rest_note")) } else { content }
+        switch label.node {
+        case .other: content.help(L10n.string("bd_rest_note"))
+        // O texto já não diz o sentido; este rótulo diz.
+        case .battery: content.accessibilityLabel(copy.voBattery ?? copy.batteryLabel)
+        default: content
+        }
     }
 
     private func name(of node: RiverNode) -> String {
