@@ -21,6 +21,8 @@ public struct BatteryCopy: Equatable, Sendable {
     /// Por baixo do título: o adaptador ligado, ou «Da bateria».
     public let subtitle: String
     public let percent: String
+    /// A carga de 0 a 1, para a barra.
+    public let level: Double
     /// O que a bateria está a fazer, numa frase.
     public let state: String
     public let metrics: [Metric]
@@ -41,6 +43,7 @@ public struct BatteryCopy: Equatable, Sendable {
 
         subtitle = unplugged ? text("src_battery") : adapter
         percent = format.percent(battery.percentage)
+        level = min(max(Double(battery.percentage) / 100, 0), 1)
 
         switch panel.batteryActivity {
         case .charging:  state = text("b_state_in", format.watts(snapshot.adapterToBattery))

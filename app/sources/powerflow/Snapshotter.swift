@@ -100,8 +100,8 @@ enum Snapshotter {
             content = AnyView(HistorySection(store: history, now: snapshot.timestamp,
                                              forcedPeriod: options.period ?? .twoMinutes,
                                              pointerPosition: options.pointer)
-                .padding(EdgeInsets(top: 10, leading: PFSpace.popoverMargin,
-                                    bottom: PFSpace.m, trailing: PFSpace.popoverMargin))
+                .pfCard()
+                .padding(PFSpace.popoverMargin)
                 .frame(width: PanelContent.width))
         } else {
             content = AnyView(PanelScreen(

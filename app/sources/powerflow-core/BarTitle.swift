@@ -3,7 +3,7 @@ import Foundation
 /// O que o item da barra de menus mostra, como função do instantâneo.
 ///
 /// Como o `PanelCopy`: o controlador do item não formata nem decide; recebe
-/// o que desenhar, a dica e o valor do VoiceOver. A bateria e os watts são
+/// o que desenhar e o valor do VoiceOver. A bateria e os watts são
 /// uma só imagem (`MenuBarIcon`), por isso não há título no botão.
 public struct BarItem: Hashable, Sendable {
     /// O que a imagem leva, depois de ter em conta o Mac: sem bateria, tudo
@@ -27,10 +27,10 @@ public struct BarItem: Hashable, Sendable {
     public let content: Content
     /// 0 a 100. Vem do IORegistry: não depende dos sensores.
     public let percent: Int
-    /// Os algarismos dentro da bateria. A dica e o VoiceOver dizem a
+    /// Os algarismos dentro da bateria. O VoiceOver diz a
     /// percentagem na mesma.
     public let showsPercent: Bool
-    /// A carregar, pelo IORegistry. É o que a dica e o VoiceOver dizem.
+    /// A carregar, pelo IORegistry. É o que o VoiceOver diz.
     public let isCharging: Bool
     /// O raio. Como no ícone do sistema, aparece com o cabo ligado, também com
     /// a carga em pausa (medido na barra, aos 80 % em pausa).
@@ -101,26 +101,6 @@ public struct BarItem: Hashable, Sendable {
     /// do item não mudar com o valor. Com algarismos tabulares, qualquer
     /// número de três algarismos mede o mesmo.
     public static let widestWatts = "188" + narrowSpace + "W"
-
-    /// A dica do item: o que ele mostra, por extenso.
-    public func toolTip(language: String = L10n.language) -> String {
-        let format = PFFormat(locale: Locale(identifier: language))
-        let pct = format.percent(percent)
-        func string(_ key: String, _ args: [CVarArg] = []) -> String {
-            L10n.string(key, language: language, args: args)
-        }
-        switch (reading, hasBattery) {
-        case (.watts(let value), true):
-            let watts = format.watts(Double(value), decimals: 0)
-            return string(isCharging ? "tt_bar_charging" : "tt_bar", [watts, pct])
-        case (.watts(let value), false):
-            return string("tt_bar_nobattery", [format.watts(Double(value), decimals: 0)])
-        case (.settling, true): return string("tt_bar_settling", [pct])
-        case (.settling, false): return string("tt_bar_settling_nobattery")
-        case (.unavailable, true): return string("tt_bar_off", [pct])
-        case (.unavailable, false): return string("tt_bar_off_nobattery")
-        }
-    }
 
     /// O valor que o VoiceOver lê. Muda ao mesmo ritmo do desenho.
     public func accessibilityValue(language: String = L10n.language) -> String {

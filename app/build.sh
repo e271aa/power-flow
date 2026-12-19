@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 
 APP_NAME="PowerFlow"
 BUNDLE="${APP_NAME}.app"
-VERSION="2.1.8"
+VERSION="2.2.0"
 ICON_SVG="../brand/AppIcon.svg"
 
 echo "==> A compilar (release)"

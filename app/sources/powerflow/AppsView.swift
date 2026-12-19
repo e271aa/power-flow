@@ -38,55 +38,55 @@ struct AppsView: View {
             PanelSubHeader(title: copy.title, subtitle: copy.subtitle, back: back)
 
             VStack(alignment: .leading, spacing: 0) {
-                if copy.isWaiting {
-                    waiting(copy)
-                        .transition(.opacity)
-                } else {
-                    ForEach(copy.rows) { row in
-                        appRow(row)
-                    }
-                    if copy.hasTotal {
-                        otherRow(copy)
-                        Text(copy.otherNote)
-                            .pfType(.minimum)
-                            .foregroundStyle(PFColor.fg2)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(EdgeInsets(top: 0, leading: Self.iconSize + 10, bottom: 10, trailing: 0))
+                VStack(alignment: .leading, spacing: 0) {
+                    if copy.isWaiting {
+                        waiting(copy)
+                            .transition(.opacity)
+                    } else {
+                        ForEach(copy.rows) { row in
+                            appRow(row)
+                        }
+                        if copy.hasTotal {
+                            otherRow(copy)
+                            Text(copy.otherNote)
+                                .pfType(.minimum)
+                                .foregroundStyle(PFColor.fg2)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(EdgeInsets(top: 0, leading: Self.iconSize + 10, bottom: 10, trailing: 0))
+                        }
                     }
                 }
-            }
-            .padding(EdgeInsets(top: 6, leading: PFSpace.popoverMargin, bottom: PFSpace.xs,
-                                trailing: PFSpace.popoverMargin))
-            .onHover { inside in
-                frozenOrder = inside ? copy.order : nil
-            }
-            // A primeira média chega 1 s depois de entrar: «A medir…» dá lugar
-            // à lista ao ritmo da altura do painel, e não de um salto.
-            .animation(reduceMotion ? nil : PFMotion.layout, value: copy.isWaiting)
-            // Uma app que entra, sai ou muda de lugar (de 5 em 5 s, e nunca com
-            // o rato por cima) desliza para lá, e a altura do painel acompanha.
-            .animation(reduceMotion ? nil : PFMotion.layout, value: copy.order)
+                .onHover { inside in
+                    frozenOrder = inside ? copy.order : nil
+                }
+                // A primeira média chega 1 s depois de entrar: «A medir…» dá lugar
+                // à lista ao ritmo da altura do painel, e não de um salto.
+                .animation(reduceMotion ? nil : PFMotion.layout, value: copy.isWaiting)
+                // Uma app que entra, sai ou muda de lugar (de 5 em 5 s, e nunca com
+                // o rato por cima) desliza para lá, e a altura do painel acompanha.
+                .animation(reduceMotion ? nil : PFMotion.layout, value: copy.order)
 
-            VStack(spacing: 0) {
-                Rectangle().fill(PFColor.sep).frame(height: 1)
-                HStack {
-                    Text(copy.totalLabel)
-                    Spacer(minLength: PFSpace.s)
-                    Text(copy.total).fontWeight(.semibold).monospacedDigit()
+                VStack(spacing: 0) {
+                    Rectangle().fill(PFColor.sep).frame(height: 1)
+                    HStack {
+                        Text(copy.totalLabel)
+                        Spacer(minLength: PFSpace.s)
+                        Text(copy.total).fontWeight(.semibold).monospacedDigit()
+                    }
+                    .font(PFFont.body)
+                    .foregroundStyle(PFColor.fg)
+                    .padding(.vertical, 10)
+                    .accessibilityElement(children: .combine)
                 }
-                .font(PFFont.body)
-                .foregroundStyle(PFColor.fg)
-                .padding(.vertical, 10)
-                .accessibilityElement(children: .combine)
             }
+            .pfCard(vertical: 6)
             .padding(.horizontal, PFSpace.popoverMargin)
 
             Text(copy.footnote)
                 .pfType(.minimum)
                 .foregroundStyle(PFColor.fg2)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(EdgeInsets(top: 0, leading: PFSpace.popoverMargin, bottom: 14,
-                                    trailing: PFSpace.popoverMargin))
+                .padding(EdgeInsets(top: 10, leading: PFSpace.l, bottom: 14, trailing: PFSpace.l))
         }
     }
 
@@ -137,7 +137,7 @@ struct AppsView: View {
                 }
 
                 Text(row.value)
-                    .font(PFFont.title)
+                    .font(PFType.number.font)
                     .monospacedDigit()
                     .foregroundStyle(PFColor.fg)
                     .frame(width: Self.valueWidth, alignment: .trailing)
@@ -173,7 +173,7 @@ struct AppsView: View {
             }
 
             Text(copy.otherValue)
-                .font(PFFont.title)
+                .font(PFType.number.font)
                 .monospacedDigit()
                 .foregroundStyle(PFColor.fg)
                 .frame(width: Self.valueWidth, alignment: .trailing)

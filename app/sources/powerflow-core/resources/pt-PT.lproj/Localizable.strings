@@ -209,19 +209,7 @@
 "n_weak_b" = "O adaptador de %1$@ não chega para carregar enquanto o Mac gasta %2$@.";
 "n_now" = "agora";
 
-/* ── Item da barra de menus: dica e VoiceOver ── */
-/* args: w (watts), p (percentagem) */
-"tt_bar" = "PowerFlow · O Mac está a gastar %1$@ · Bateria a %2$@";
-/* args: w, p */
-"tt_bar_charging" = "PowerFlow · O Mac está a gastar %1$@ · Bateria a %2$@, a carregar";
-/* args: w */
-"tt_bar_nobattery" = "PowerFlow · O Mac está a gastar %@";
-/* args: p */
-"tt_bar_settling" = "PowerFlow · A medir o consumo… · Bateria a %@";
-"tt_bar_settling_nobattery" = "PowerFlow · A medir o consumo…";
-/* args: p */
-"tt_bar_off" = "PowerFlow · Sem leitura do consumo · Bateria a %@";
-"tt_bar_off_nobattery" = "PowerFlow · Sem leitura do consumo";
+/* ── Item da barra de menus: VoiceOver ── */
 "ax_bar_label" = "PowerFlow";
 /* args: w (inteiro), p (inteiro) */
 "ax_bar_value" = "%1$d watts, bateria a %2$d por cento";

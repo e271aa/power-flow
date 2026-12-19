@@ -29,11 +29,11 @@ struct BreakdownView: View {
     /// `nil`: sem botão «Por app».
     var openApps: (() -> Void)?
 
-    private static let barHeight: CGFloat = 10
+    private static let barHeight: CGFloat = 14
     private static let gap: CGFloat = 2
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PFSpace.s) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: PFSpace.s) {
                 Text(L10n.string("bd_title"))
                     .pfType(.title)
@@ -61,10 +61,9 @@ struct BreakdownView: View {
 
             bar
 
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: PFSpace.s, alignment: .topLeading),
-                                     count: 3),
-                      alignment: .leading, spacing: PFSpace.s) {
+            HStack(alignment: .top, spacing: 0) {
                 ForEach(slices) { slice in
+                    if slice.id != slices.first?.id { Spacer(minLength: PFSpace.m) }
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             BreakdownSwatch(kind: slice.kind)
@@ -76,7 +75,7 @@ struct BreakdownView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Text(PFFormat().watts(slice.watts))
-                            .pfType(.title)
+                            .pfType(.number)
                             .monospacedDigit()
                             .foregroundStyle(PFColor.fg)
                             .padding(.leading, 14)

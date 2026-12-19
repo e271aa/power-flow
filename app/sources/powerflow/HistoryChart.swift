@@ -182,7 +182,9 @@ private struct PeriodControl: NSViewRepresentable {
         let index = HistoryPeriod.allCases.firstIndex(of: selection) ?? 0
         if control.selectedSegment != index { control.selectedSegment = index }
         if control.isEnabled(forSegment: 2) != isDayEnabled { control.setEnabled(isDayEnabled, forSegment: 2) }
-        control.setToolTip(isDayEnabled ? nil : L10n.string("h_24h_off"), forSegment: 2)
+        // Só quando muda: reescrita a cada leitura, a dica reaparece sozinha.
+        let tip = isDayEnabled ? nil : L10n.string("h_24h_off")
+        if control.toolTip(forSegment: 2) != tip { control.setToolTip(tip, forSegment: 2) }
     }
 
     final class Coordinator: NSObject {
@@ -215,7 +217,7 @@ struct HistoryChart: View {
 
     private static let size = CGSize(width: 328, height: 80)
     private static let plot = CGRect(x: 0, y: 6, width: 290, height: 54)
-    private static let line = StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round)
+    private static let line = StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)
 
     private func x(_ slot: Int) -> CGFloat {
         Self.plot.minX + Self.plot.width * CGFloat(slot) / CGFloat(max(series.period.slots - 1, 1))
@@ -367,14 +369,16 @@ struct HistoryChart: View {
         }
         for run in bySegment.values {
             let system = run.map { point($0.slot, $0.system) }
-            systemArea.addLines(system + run.map { point($0.slot, 0) }.reversed())
+            // Com a bateria a ajudar, o azul fica pelo adaptador: por cima é a área dela.
+            systemArea.addLines(run.map { point($0.slot, min($0.system, $0.adapter ?? $0.system)) } + run.map { point($0.slot, 0) }.reversed())
             systemArea.closeSubpath()
             systemLine.addLines(system)
         }
 
         return ZStack {
             batteryArea.fill(PFColor.amberSoft)
-            systemArea.fill(PFColor.blueSoft.opacity(series.hasAdapter ? 0.55 : 1))
+            systemArea.fill(LinearGradient(colors: [PFColor.blue.opacity(0.38), PFColor.blue.opacity(0.05)],
+                                           startPoint: .top, endPoint: .bottom))
             systemLine.stroke(PFColor.blue, style: Self.line)
             adapterLine.stroke(PFColor.green, style: Self.line)
         }

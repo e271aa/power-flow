@@ -104,31 +104,27 @@ struct PanelSubHeader: View {
     let back: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 6) {
-                Button(action: back) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(PFColor.fg)
-                        .frame(width: 28, height: 28)
-                }
-                .buttonStyle(PFHoverButtonStyle())
-                .accessibilityLabel(L10n.string("back"))
-
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(title).pfType(.title).foregroundStyle(PFColor.fg)
-                    Text(subtitle).pfType(.secondary).foregroundStyle(PFColor.fg2)
-                }
-                .lineLimit(1)
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isHeader)
-
-                Spacer(minLength: 0)
+        HStack(spacing: 6) {
+            Button(action: back) {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(PFColor.fg)
+                    .frame(width: 28, height: 28)
             }
-            .padding(EdgeInsets(top: 10, leading: PFSpace.s, bottom: 10, trailing: PFSpace.popoverMargin))
+            .buttonStyle(PFHoverButtonStyle())
+            .accessibilityLabel(L10n.string("back"))
 
-            Rectangle().fill(PFColor.sep).frame(height: 1)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title).pfType(.title).foregroundStyle(PFColor.fg)
+                Text(subtitle).pfType(.secondary).foregroundStyle(PFColor.fg2)
+            }
+            .lineLimit(1)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+
+            Spacer(minLength: 0)
         }
+        .padding(EdgeInsets(top: 10, leading: PFSpace.s, bottom: 10, trailing: PFSpace.popoverMargin))
     }
 }
 

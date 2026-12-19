@@ -209,19 +209,7 @@
 "n_weak_b" = "The %1$@ adapter can’t charge while your Mac uses %2$@.";
 "n_now" = "now";
 
-/* ── Menu bar item: tooltip and VoiceOver ── */
-/* args: w (watts), p (percentage) */
-"tt_bar" = "PowerFlow · Your Mac is using %1$@ · Battery at %2$@";
-/* args: w, p */
-"tt_bar_charging" = "PowerFlow · Your Mac is using %1$@ · Battery at %2$@, charging";
-/* args: w */
-"tt_bar_nobattery" = "PowerFlow · Your Mac is using %@";
-/* args: p */
-"tt_bar_settling" = "PowerFlow · Measuring power use… · Battery at %@";
-"tt_bar_settling_nobattery" = "PowerFlow · Measuring power use…";
-/* args: p */
-"tt_bar_off" = "PowerFlow · No power reading · Battery at %@";
-"tt_bar_off_nobattery" = "PowerFlow · No power reading";
+/* ── Menu bar item: VoiceOver ── */
 "ax_bar_label" = "PowerFlow";
 /* args: w (integer), p (integer) */
 "ax_bar_value" = "%1$d watts, battery at %2$d percent";

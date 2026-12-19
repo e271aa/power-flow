@@ -36,8 +36,7 @@ struct EdgeLook: Equatable {
 /// As arestas do diagrama em camadas do Core Animation.
 ///
 /// Duas vistas: `.edges` fica por baixo dos nós (trilho, tubo, núcleo e
-/// partículas) e `.marks` por cima (chevron e portas, que tapam o sítio onde a
-/// aresta toca no nó). A app não desenha fotogramas: a cada leitura muda
+/// partículas) e `.marks` por cima (o chevron). A app não desenha fotogramas: a cada leitura muda
 /// umas propriedades e o servidor de renderização anima-as. Com o `Canvas`
 /// redesenhado pela app, animar a espessura a cada leitura era o custo de
 /// 13 % de CPU da Fase 0.
@@ -87,7 +86,6 @@ final class FlowLayerHost: NSView {
         let chevron = CALayer()
         let halo = CAShapeLayer()
         let ink = CAShapeLayer()
-        var ports: [(layer: CAShapeLayer, node: FlowNodeKind)] = []
 
         var look: EdgeLook?
     }
@@ -214,9 +212,6 @@ final class FlowLayerHost: NSView {
             group.lit.opacity = look.isActive ? 1 : 0
         case .marks:
             group.chevron.opacity = look.isActive ? 1 : 0
-            for port in group.ports {
-                port.layer.strokeColor = resolved(look.isActive ? port.node.color : PFColor.track)
-            }
         }
         CATransaction.commit()
 
@@ -339,7 +334,7 @@ final class FlowLayerHost: NSView {
             group.root.addSublayer(group.lit)
 
             configure(group.tube, mask: group.tubeMask, path: path, curve: curve,
-                      colors: [edge.from.color, edge.to.color], cap: .butt)
+                      colors: [edge.from.color, edge.to.color], cap: .round)
             group.tube.opacity = 0.28
             configure(group.core, mask: group.coreMask, path: path, curve: curve,
                       colors: [edge.from.color, edge.to.color], cap: .round)
@@ -365,19 +360,6 @@ final class FlowLayerHost: NSView {
                 group.chevron.addSublayer(shape)
             }
             group.root.addSublayer(group.chevron)
-
-            let radius = FlowLayout.portRadius
-            for (point, node) in [(curve.p0, edge.from), (curve.p3, edge.to)] {
-                let port = CAShapeLayer()
-                let center = flipped(point)
-                port.frame = bounds
-                port.path = CGPath(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius,
-                                                     width: radius * 2, height: radius * 2), transform: nil)
-                port.fillColor = resolved(PFColor.bg)
-                port.lineWidth = 1.6
-                group.root.addSublayer(port)
-                group.ports.append((port, node))
-            }
         }
         return group
     }

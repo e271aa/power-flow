@@ -56,23 +56,24 @@ public struct FlowChevron: Equatable, Sendable {
 }
 
 /// A geometria do diagrama de fluxo. Coordenadas em pontos, com a origem no
-/// canto superior esquerdo de uma área de 328 de largura. São os números do
-/// handoff, sem escala: o painel tem sempre 360 pt.
+/// canto superior esquerdo de uma área de 356 de largura: o painel tem sempre
+/// 380 pt, com 12 de margem.
 public enum FlowLayout {
-    public static let width: CGFloat = 328
-    public static let nodeHeight: CGFloat = 48
-    public static let portRadius: CGFloat = 3.2
+    public static let width: CGFloat = 356
+    public static let nodeHeight: CGFloat = 52
+    /// Entre o cartão e a ponta da aresta: as pontas redondas não lhe tocam.
+    public static let portGap: CGFloat = 6
 
     /// Sem bateria fica só a fila de cima.
     public static func height(hasBattery: Bool) -> CGFloat {
-        hasBattery ? 136 : nodeHeight
+        hasBattery ? 144 : nodeHeight
     }
 
     public static func frame(of node: FlowNodeKind) -> CGRect {
         switch node {
-        case .adapter: return CGRect(x: 0, y: 0, width: 112, height: nodeHeight)
-        case .system:  return CGRect(x: 216, y: 0, width: 112, height: nodeHeight)
-        case .battery: return CGRect(x: 94, y: 88, width: 140, height: nodeHeight)
+        case .adapter: return CGRect(x: 0, y: 0, width: 124, height: nodeHeight)
+        case .system:  return CGRect(x: 232, y: 0, width: 124, height: nodeHeight)
+        case .battery: return CGRect(x: 102, y: 92, width: 152, height: nodeHeight)
         }
     }
 
@@ -87,9 +88,9 @@ public enum FlowLayout {
     public static func curve(_ edge: FlowEdgeKind) -> CubicCurve {
         func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
         switch edge {
-        case .adapterToSystem:  return CubicCurve(p(112, 24), p(148, 24), p(180, 24), p(216, 24))
-        case .adapterToBattery: return CubicCurve(p(56, 48), p(56, 98), p(68, 112), p(94, 112))
-        case .batteryToSystem:  return CubicCurve(p(234, 112), p(260, 112), p(272, 98), p(272, 48))
+        case .adapterToSystem:  return CubicCurve(p(130, 26), p(164, 26), p(192, 26), p(226, 26))
+        case .adapterToBattery: return CubicCurve(p(62, 58), p(62, 104), p(74, 118), p(96, 118))
+        case .batteryToSystem:  return CubicCurve(p(260, 118), p(282, 118), p(294, 104), p(294, 58))
         }
     }
 

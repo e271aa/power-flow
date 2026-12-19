@@ -187,7 +187,8 @@ final class StatusItemController: NSObject, NSApplicationDelegate, NSPopoverDele
         let length = MenuBarIcon.itemLength(for: bar.content)
         if item.length != length { item.length = length }
         button.image = MenuBarIcon.image(bar)
-        button.toolTip = bar.toolTip()
+        // Sem `toolTip`: reescrevê-la a cada leitura fazia a dica aparecer onde o
+        // rato estivesse, por cima das outras apps.
         button.setAccessibilityValue(bar.accessibilityValue())
         shownBar = bar
         if logTitleChanges {

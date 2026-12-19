@@ -8,7 +8,7 @@ import SwiftUI
 enum PFColor {
     /// Material do popover (NSVisualEffectView .popover)
     static let bg = dynamic("pf.bg",
-        light: (0.9648, 0.9674, 0.9722, 0.9500), dark: (0.1328, 0.1365, 0.1434, 0.9500),
+        light: (0.9435, 0.9477, 0.9577, 0.9500), dark: (0.1133, 0.1177, 0.1283, 0.9500),
         hcLight: (1.0000, 1.0000, 1.0000, 1.0000), hcDark: (0.0435, 0.0435, 0.0435, 1.0000))
     /// Texto principal (labelColor)
     static let fg = dynamic("pf.fg",
@@ -28,11 +28,11 @@ enum PFColor {
         hcLight: (0.0000, 0.0000, 0.0000, 0.1000), hcDark: (1.0000, 1.0000, 1.0000, 0.1400))
     /// Fundo dos nós do diagrama
     static let node = dynamic("pf.node",
-        light: (1.0000, 1.0000, 1.0000, 0.8000), dark: (1.0000, 1.0000, 1.0000, 0.0600),
+        light: (1.0000, 1.0000, 1.0000, 0.7500), dark: (1.0000, 1.0000, 1.0000, 0.0700),
         hcLight: (1.0000, 1.0000, 1.0000, 1.0000), hcDark: (0.0435, 0.0435, 0.0435, 1.0000))
     /// Contorno de nós e cartões
     static let nodeBorder = dynamic("pf.nodeBorder",
-        light: (0.0918, 0.0953, 0.1019, 0.1000), dark: (1.0000, 1.0000, 1.0000, 0.1100),
+        light: (0.0918, 0.0953, 0.1019, 0.0700), dark: (1.0000, 1.0000, 1.0000, 0.0800),
         hcLight: (0.0000, 0.0000, 0.0000, 0.7500), hcDark: (1.0000, 1.0000, 1.0000, 0.7500))
     /// Segmento selecionado
     static let segSel = dynamic("pf.segSel",
@@ -43,44 +43,44 @@ enum PFColor {
         hcLight: (0.0000, 0.0000, 0.0000, 0.8000), hcDark: (1.0000, 1.0000, 1.0000, 0.7000))
     /// Adaptador — traço e preenchimento (não-texto)
     static let green = dynamic("pf.green",
-        light: (0.2051, 0.4548, 0.3143, 1.0000), dark: (0.3009, 0.5684, 0.4373, 1.0000),
-        hcLight: (0.1832, 0.3812, 0.2073, 1.0000), hcDark: (0.3009, 0.5684, 0.4373, 1.0000))
+        light: (0.0000, 0.4487, 0.2992, 1.0000), dark: (0.2489, 0.7331, 0.5316, 1.0000),
+        hcLight: (0.1832, 0.3812, 0.2073, 1.0000), hcDark: (0.2489, 0.7331, 0.5316, 1.0000))
     /// Adaptador — texto, ícones, chevrons
     static let greenInk = dynamic("pf.greenInk",
         light: (0.1766, 0.4097, 0.2260, 1.0000), dark: (0.5261, 0.8408, 0.5782, 1.0000),
         hcLight: (0.1032, 0.2896, 0.1453, 1.0000), hcDark: (0.6431, 0.9392, 0.6881, 1.0000))
     /// Adaptador — fundo de ícone
     static let greenSoft = dynamic("pf.greenSoft",
-        light: (0.2051, 0.4548, 0.3143, 0.1600), dark: (0.3009, 0.5684, 0.4373, 0.2000),
-        hcLight: (0.1832, 0.3812, 0.2073, 0.1800), hcDark: (0.3009, 0.5684, 0.4373, 0.2200))
+        light: (0.0000, 0.4487, 0.2992, 0.1500), dark: (0.2489, 0.7331, 0.5316, 0.2000),
+        hcLight: (0.1832, 0.3812, 0.2073, 0.1800), hcDark: (0.2489, 0.7331, 0.5316, 0.2200))
     /// Bateria — traço e preenchimento (não-texto)
     static let amber = dynamic("pf.amber",
-        light: (0.7404, 0.4959, 0.1892, 1.0000), dark: (0.7596, 0.5139, 0.2096, 1.0000),
-        hcLight: (0.6985, 0.4403, 0.1518, 1.0000), hcDark: (0.7596, 0.5139, 0.2096, 1.0000))
+        light: (0.7489, 0.4686, 0.1501, 1.0000), dark: (0.9582, 0.7146, 0.3073, 1.0000),
+        hcLight: (0.6985, 0.4403, 0.1518, 1.0000), hcDark: (0.9582, 0.7146, 0.3073, 1.0000))
     /// Bateria — texto, ícones, avisos
     static let amberInk = dynamic("pf.amberInk",
         light: (0.5542, 0.3358, 0.1068, 1.0000), dark: (0.9544, 0.7725, 0.4507, 1.0000),
         hcLight: (0.4069, 0.2231, 0.0610, 1.0000), hcDark: (0.9969, 0.8477, 0.5414, 1.0000))
     /// Bateria — fundo de aviso e área do gráfico
     static let amberSoft = dynamic("pf.amberSoft",
-        light: (0.7404, 0.4959, 0.1892, 0.2000), dark: (0.7596, 0.5139, 0.2096, 0.2000),
-        hcLight: (0.6985, 0.4403, 0.1518, 0.2000), hcDark: (0.7596, 0.5139, 0.2096, 0.2200))
+        light: (0.7489, 0.4686, 0.1501, 0.1800), dark: (0.9582, 0.7146, 0.3073, 0.1800),
+        hcLight: (0.6985, 0.4403, 0.1518, 0.2000), hcDark: (0.9582, 0.7146, 0.3073, 0.2200))
     /// Sistema — traço, SoC na repartição
     static let blue = dynamic("pf.blue",
-        light: (0.2735, 0.4910, 0.8615, 1.0000), dark: (0.3495, 0.5713, 0.9481, 1.0000),
-        hcLight: (0.1140, 0.3303, 0.7465, 1.0000), hcDark: (0.3495, 0.5713, 0.9481, 1.0000))
+        light: (0.2012, 0.4129, 0.8949, 1.0000), dark: (0.2858, 0.4938, 0.9551, 1.0000),
+        hcLight: (0.1140, 0.3303, 0.7465, 1.0000), hcDark: (0.2858, 0.4938, 0.9551, 1.0000))
     /// Sistema — texto e ícones
     static let blueInk = dynamic("pf.blueInk",
         light: (0.1524, 0.3409, 0.7070, 1.0000), dark: (0.5359, 0.7334, 0.9861, 1.0000),
         hcLight: (0.0567, 0.2156, 0.5816, 1.0000), hcDark: (0.6673, 0.8347, 1.0000, 1.0000))
     /// Sistema — fundo de ícone, área do gráfico
     static let blueSoft = dynamic("pf.blueSoft",
-        light: (0.2735, 0.4910, 0.8615, 0.1600), dark: (0.3495, 0.5713, 0.9481, 0.2200),
-        hcLight: (0.1140, 0.3303, 0.7465, 0.1600), hcDark: (0.3495, 0.5713, 0.9481, 0.2400))
+        light: (0.2012, 0.4129, 0.8949, 0.1400), dark: (0.2858, 0.4938, 0.9551, 0.2400),
+        hcLight: (0.1140, 0.3303, 0.7465, 0.1600), hcDark: (0.2858, 0.4938, 0.9551, 0.2400))
     /// Repartição: Ecrã e I/O
     static let blue2 = dynamic("pf.blue2",
-        light: (0.1449, 0.3507, 0.5243, 1.0000), dark: (0.2084, 0.4581, 0.5993, 1.0000),
-        hcLight: (0.3490, 0.5921, 0.7711, 1.0000), hcDark: (0.2084, 0.4581, 0.5993, 1.0000))
+        light: (0.1449, 0.3507, 0.5243, 1.0000), dark: (0.4519, 0.8088, 0.9183, 1.0000),
+        hcLight: (0.3490, 0.5921, 0.7711, 1.0000), hcDark: (0.4519, 0.8088, 0.9183, 1.0000))
     /// Repartição: Resto da placa (tracejado)
     static let rest = dynamic("pf.rest",
         light: (0.5308, 0.5377, 0.5508, 1.0000), dark: (0.5709, 0.5779, 0.5912, 1.0000),

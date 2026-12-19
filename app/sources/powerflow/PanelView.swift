@@ -109,7 +109,7 @@ struct PanelContent: View {
     @Environment(\.forceReduceMotion) private var forceReduceMotion
     private var reduceMotion: Bool { systemReduceMotion || forceReduceMotion }
 
-    static let width: CGFloat = 360
+    static let width: CGFloat = 380
 
     var body: some View {
         let copy = PanelCopy(snapshot: snapshot, panel: panel)
@@ -147,7 +147,7 @@ struct PanelContent: View {
                 FlowDiagram(snapshot: snapshot, panel: panel, copy: copy,
                             openBattery: { open(.battery) })
                     .padding(EdgeInsets(top: PFSpace.xs, leading: PFSpace.popoverMargin,
-                                        bottom: 14, trailing: PFSpace.popoverMargin))
+                                        bottom: PFSpace.m, trailing: PFSpace.popoverMargin))
 
                 if !firstRun {
                     breakdownAndHistory
@@ -162,20 +162,13 @@ struct PanelContent: View {
     }
 
     @ViewBuilder private var breakdownAndHistory: some View {
-                if !snapshot.breakdown.isEmpty {
-                    separator
-                    BreakdownView(slices: snapshot.breakdown, openApps: { open(.apps) })
-                        .padding(EdgeInsets(top: PFSpace.m, leading: PFSpace.popoverMargin,
-                                            bottom: 14, trailing: PFSpace.popoverMargin))
-                }
-                separator
-                HistorySection(store: history, now: snapshot.timestamp, forcedPeriod: historyPeriod)
-                    .padding(EdgeInsets(top: 10, leading: PFSpace.popoverMargin,
-                                        bottom: PFSpace.m, trailing: PFSpace.popoverMargin))
-    }
-
-    private var separator: some View {
-        Rectangle().fill(PFColor.sep).frame(height: 1)
+        VStack(spacing: PFSpace.s) {
+            if !snapshot.breakdown.isEmpty {
+                BreakdownView(slices: snapshot.breakdown, openApps: { open(.apps) }).pfCard()
+            }
+            HistorySection(store: history, now: snapshot.timestamp, forcedPeriod: historyPeriod).pfCard()
+        }
+        .padding([.horizontal, .bottom], PFSpace.popoverMargin)
     }
 }
 
@@ -203,11 +196,7 @@ private struct PanelHeader: View {
                         .pfType(.secondary)
                         .foregroundStyle(PFColor.fg2)
 
-                    Text(copy.hero)
-                        .pfType(.display)
-                        .monospacedDigit()
-                        .kerning(-0.28)
-                        .foregroundStyle(copy.isDimmed ? PFColor.fg2 : PFColor.fg)
+                    PFHeroText(text: copy.hero, isDimmed: copy.isDimmed)
                         // No fim da estabilização o número passa de fg2 a fg. Não
                         // é movimento: fica com Reduzir Movimento.
                         .animation(PFMotion.settleInk, value: copy.isDimmed)
@@ -240,8 +229,7 @@ private struct PanelHeader: View {
             .accessibilitySortPriority(2)
         }
         .accessibilityElement(children: .contain)
-        .padding(EdgeInsets(top: 14, leading: PFSpace.popoverMargin, bottom: PFSpace.m,
-                            trailing: PFSpace.m))
+        .padding(EdgeInsets(top: 14, leading: PFSpace.l, bottom: PFSpace.l, trailing: PFSpace.m))
     }
 }
 
@@ -470,14 +458,7 @@ struct FirstRunCard: View {
             }
         }
         .foregroundStyle(PFColor.fg)
-        .padding(PFSpace.m)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: PFRadius.card, style: .continuous)
-                .fill(PFColor.node)
-            RoundedRectangle(cornerRadius: PFRadius.card, style: .continuous)
-                .strokeBorder(PFColor.nodeBorder, lineWidth: 1)
-        }
+        .pfCard()
         .onAppear { Self.shownCount += 1 }
         .onDisappear { Self.shownCount -= 1 }
     }
@@ -507,7 +488,7 @@ private struct UnavailableView: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top) {
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    Circle()
                         .fill(PFColor.amberSoft)
                         .frame(width: 32, height: 32)
                         .overlay {
@@ -545,15 +526,15 @@ private struct UnavailableView: View {
                 .controlSize(.small)
                 .padding(.top, 2)
             }
-            .padding(EdgeInsets(top: PFSpace.xl, leading: PFSpace.popoverMargin,
-                                bottom: PFSpace.l, trailing: PFSpace.popoverMargin))
+            .padding(EdgeInsets(top: PFSpace.xl, leading: PFSpace.l,
+                                bottom: PFSpace.l, trailing: PFSpace.l))
 
             if let battery {
-                Rectangle().fill(PFColor.sep).frame(height: 1)
                 PanelNavRow(symbol: "battery.75", title: L10n.string("r_batt"),
                             summary: battery.rowSummary, action: openBattery)
-                    .padding(EdgeInsets(top: PFSpace.xs, leading: PFSpace.s,
-                                        bottom: PFSpace.s, trailing: PFSpace.s))
+                    .padding(.horizontal, -PFSpace.s)
+                    .pfCard(vertical: PFSpace.xs)
+                    .padding([.horizontal, .bottom], PFSpace.popoverMargin)
             }
         }
     }

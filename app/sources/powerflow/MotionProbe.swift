@@ -125,7 +125,7 @@ final class MotionProbe {
     let navigation = PanelNavigation()
     private let window: NSWindow
     private var report = ""
-    private static let canvas = CGSize(width: 360, height: 720)
+    private static let canvas = CGSize(width: 380, height: 760)
 
     init(folder: String, window: NSWindow) {
         self.folder = folder

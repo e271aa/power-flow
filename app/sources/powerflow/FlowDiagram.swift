@@ -133,13 +133,11 @@ struct FlowDiagram: View {
                     .accessibilitySortPriority(Double(10 - index))
             }
 
-            // Os chevrons e as portas ficam por cima de tudo: as portas tapam
-            // o sítio onde a aresta toca no nó.
+            // Os chevrons ficam por cima de tudo.
             if isStaticRender {
                 Canvas { context, _ in
-                    for stream in streams {
-                        if stream.flow.isActive { drawChevron(stream, in: &context) }
-                        drawPorts(stream, in: &context)
+                    for stream in streams where stream.flow.isActive {
+                        drawChevron(stream, in: &context)
                     }
                 }
                 .allowsHitTesting(false)
@@ -224,7 +222,7 @@ struct FlowDiagram: View {
         var tube = context
         tube.opacity = 0.28
         tube.stroke(stream.path, with: stream.shading,
-                    style: StrokeStyle(lineWidth: stream.flow.tubeWidth, lineCap: .butt))
+                    style: StrokeStyle(lineWidth: stream.flow.tubeWidth, lineCap: .round))
         context.stroke(stream.path, with: stream.shading,
                        style: StrokeStyle(lineWidth: stream.flow.coreWidth, lineCap: .round))
     }
@@ -250,17 +248,6 @@ struct FlowDiagram: View {
         context.stroke(path, with: .color(stream.edge.from.ink),
                        style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
     }
-
-    private func drawPorts(_ stream: FlowStream, in context: inout GraphicsContext) {
-        let radius = FlowLayout.portRadius
-        for (point, node) in [(stream.curve.p0, stream.edge.from), (stream.curve.p3, stream.edge.to)] {
-            let port = Path(ellipseIn: CGRect(x: point.x - radius, y: point.y - radius,
-                                              width: radius * 2, height: radius * 2))
-            context.fill(port, with: .color(PFColor.bg))
-            context.stroke(port, with: .color(stream.flow.isActive ? node.color : PFColor.track),
-                           lineWidth: 1.6)
-        }
-    }
 }
 
 /// O cartão de um nó: mosaico com o símbolo, rótulo e valor.
@@ -278,19 +265,19 @@ private struct NodeCard: View {
         let shape = RoundedRectangle(cornerRadius: PFRadius.card, style: .continuous)
 
         HStack(spacing: PFSpace.s) {
-            RoundedRectangle(cornerRadius: PFRadius.tile, style: .continuous)
+            Circle()
                 .fill(node.soft)
-                .frame(width: 24, height: 24)
+                .frame(width: 30, height: 30)
                 .overlay {
                     Image(systemName: symbol)
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(node.ink)
                 }
                 .opacity(isUnplugged ? 0.6 : 1)
 
             VStack(alignment: .leading, spacing: 0) {
                 // O rótulo quebra em vez de encolher: tem 11 pt, o mínimo. Duas
-                // linhas e o valor ainda cabem nos 48 pt do cartão.
+                // linhas e o valor ainda cabem nos 52 pt do cartão.
                 Text(label)
                     .pfType(.minimum)
                     .foregroundStyle(PFColor.fg2)
@@ -315,7 +302,6 @@ private struct NodeCard: View {
         // tracejado, mas o texto não. A 60 % ficava a 2,3:1 no tema claro.
         .background {
             shape.fill(PFColor.node)
-                .shadow(color: .black.opacity(0.06), radius: 1.5, y: 1)
                 .opacity(isUnplugged ? 0.6 : 1)
         }
         .overlay {

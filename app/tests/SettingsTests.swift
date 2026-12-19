@@ -104,13 +104,12 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(item(snapshot(watts: nil), mode: .flowWatts).reading, .unavailable)
     }
 
-    /// «Bateria sem %»: a bateria sem algarismos; a dica e o VoiceOver dizem a percentagem na mesma.
+    /// «Bateria sem %»: a bateria sem algarismos; o VoiceOver diz a percentagem na mesma.
     func testABateriaSemNumeroNaoTemAlgarismosMasDizAPercentagem() {
         let plain = item(snapshot(watts: 15), mode: .batteryPlainWatts)
         XCTAssertFalse(plain.showsPercent)
         XCTAssertTrue(item(snapshot(watts: 15), mode: .batteryWatts).showsPercent)
         XCTAssertEqual(plain.accessibilityValue(language: "pt-PT"), "15 watts, bateria a 80 por cento")
-        XCTAssertTrue(plain.toolTip(language: "pt-PT").contains("Bateria a 80"))
         XCTAssertEqual(AppSettings.barMode({ let d = freshDefaults(); d.set("batteryPlain", forKey: "pf.barMode"); return d }()),
                        .batteryPlain, "o valor novo lê-se e não é migrado")
     }
@@ -146,7 +145,7 @@ final class SettingsTests: XCTestCase {
     }
 
     /// O raio aparece com o cabo ligado, como no ícone do sistema, também com a
-    /// carga em pausa. «A carregar» (dica e VoiceOver) só quando carrega.
+    /// carga em pausa. «A carregar» (VoiceOver) só quando carrega.
     func testORaioApareceComOCaboLigado() {
         let charging = item(snapshot(watts: 15, charging: true))
         XCTAssertTrue(charging.showsBolt)
@@ -163,22 +162,6 @@ final class SettingsTests: XCTestCase {
     func testAPercentagemFicaEntre0E100() {
         XCTAssertEqual(item(snapshot(watts: 15, percent: 104)).percent, 100)
         XCTAssertEqual(item(snapshot(watts: 15, percent: -3)).percent, 0)
-    }
-
-    func testDica() {
-        let nb = PFFormat.nbsp
-        XCTAssertEqual(item(snapshot(watts: 15.2)).toolTip(language: "pt-PT"),
-                       "PowerFlow · O Mac está a gastar 15\(nb)W · Bateria a 80\(nb)%")
-        XCTAssertEqual(item(snapshot(watts: 15, charging: true)).toolTip(language: "en"),
-                       "PowerFlow · Your Mac is using 15\(nb)W · Battery at 80\(nb)%, charging")
-        XCTAssertEqual(item(snapshot(watts: 9, battery: false)).toolTip(language: "pt-PT"),
-                       "PowerFlow · O Mac está a gastar 9\(nb)W")
-        XCTAssertEqual(item(snapshot(watts: nil)).toolTip(language: "pt-PT"),
-                       "PowerFlow · Sem leitura do consumo · Bateria a 80\(nb)%")
-        XCTAssertEqual(item(snapshot(watts: nil, battery: false)).toolTip(language: "en"),
-                       "PowerFlow · No power reading")
-        XCTAssertEqual(item(snapshot(watts: 15, settled: false)).toolTip(language: "pt-PT"),
-                       "PowerFlow · A medir o consumo… · Bateria a 80\(nb)%")
     }
 
     func testVoiceOver() {

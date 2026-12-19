@@ -10,47 +10,35 @@ struct BatteryDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             PanelSubHeader(title: L10n.string("r_batt"), subtitle: copy.subtitle, back: back)
 
-            VStack(alignment: .leading, spacing: 1) {
-                Text(copy.percent)
-                    .pfType(.display)
-                    .monospacedDigit()
-                    .kerning(-0.28)
-                    .foregroundStyle(PFColor.fg)
-                Text(copy.state)
-                    .pfType(.body)
-                    .foregroundStyle(PFColor.fg2)
-            }
-            .accessibilityElement(children: .combine)
-            .padding(EdgeInsets(top: 14, leading: PFSpace.popoverMargin, bottom: 6,
-                                trailing: PFSpace.popoverMargin))
+            VStack(alignment: .leading, spacing: PFSpace.s) {
+                VStack(alignment: .leading, spacing: 1) {
+                    PFHeroText(text: copy.percent)
+                    Text(copy.state)
+                        .pfType(.body)
+                        .foregroundStyle(PFColor.fg2)
+                }
+                .accessibilityElement(children: .combine)
 
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: PFSpace.l, alignment: .topLeading),
-                                     count: 2),
-                      alignment: .leading, spacing: PFSpace.m) {
+                GeometryReader { proxy in
+                    Capsule().fill(PFColor.fill)
+                    Capsule().fill(PFColor.amber)
+                        .frame(width: max(proxy.size.width * copy.level, proxy.size.height))
+                }
+                .frame(height: 10)
+                .accessibilityHidden(true)
+            }
+            .padding(EdgeInsets(top: PFSpace.xs, leading: PFSpace.l, bottom: PFSpace.l, trailing: PFSpace.l))
+
+            VStack(spacing: 0) {
                 ForEach(copy.metrics) { metric in
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(metric.label)
-                            .pfType(.secondary)
-                            .foregroundStyle(PFColor.fg2)
-                        Text(metric.value)
-                            .pfType(.value)
-                            .monospacedDigit()
-                            .foregroundStyle(PFColor.fg)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                        if let detail = metric.detail {
-                            Text(detail)
-                                .pfType(.minimum)
-                                .monospacedDigit()
-                                .foregroundStyle(PFColor.fg2)
-                        }
+                    if metric.id != copy.metrics.first?.id {
+                        Rectangle().fill(PFColor.sep).frame(height: 1)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityElement(children: .combine)
+                    row(metric)
                 }
             }
-            .padding(EdgeInsets(top: PFSpace.s, leading: PFSpace.popoverMargin, bottom: 14,
-                                trailing: PFSpace.popoverMargin))
+            .pfCard(vertical: PFSpace.xs)
+            .padding([.horizontal, .bottom], PFSpace.popoverMargin)
 
             if let why = copy.why {
                 VStack(alignment: .leading, spacing: 2) {
@@ -68,9 +56,33 @@ struct BatteryDetailView: View {
                     RoundedRectangle(cornerRadius: PFRadius.banner, style: .continuous).fill(PFColor.fill)
                 }
                 .accessibilityElement(children: .combine)
-                .padding(EdgeInsets(top: 0, leading: PFSpace.popoverMargin, bottom: PFSpace.l,
+                .padding(EdgeInsets(top: 0, leading: PFSpace.popoverMargin, bottom: PFSpace.popoverMargin,
                                     trailing: PFSpace.popoverMargin))
             }
         }
+    }
+
+    private func row(_ metric: BatteryCopy.Metric) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: PFSpace.s) {
+            Text(metric.label)
+                .pfType(.body)
+                .foregroundStyle(PFColor.fg2)
+                .fixedSize()
+            Spacer(minLength: 0)
+            if let detail = metric.detail {
+                Text(detail)
+                    .pfType(.minimum)
+                    .monospacedDigit()
+                    .foregroundStyle(PFColor.fg2)
+            }
+            Text(metric.value)
+                .pfType(.number)
+                .monospacedDigit()
+                .foregroundStyle(PFColor.fg)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .frame(minHeight: 36)
+        .accessibilityElement(children: .combine)
     }
 }

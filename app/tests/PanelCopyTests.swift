@@ -146,9 +146,9 @@ final class PanelCopyTests: XCTestCase {
     func testOChevronApontaNoSentidoDoCaudal() {
         // Adaptador → sistema é uma reta para a direita: a ponta fica à frente das hastes.
         let straight = FlowLayout.chevron(on: FlowLayout.curve(.adapterToSystem), size: 6)
-        XCTAssertEqual(straight.tip.x, 164 + 3, accuracy: 0.001)
-        XCTAssertEqual(straight.tip.y, 24, accuracy: 0.001)
-        XCTAssertEqual(straight.start.x, 164 - 3.6, accuracy: 0.001)
+        XCTAssertEqual(straight.tip.x, 178 + 3, accuracy: 0.001)
+        XCTAssertEqual(straight.tip.y, 26, accuracy: 0.001)
+        XCTAssertEqual(straight.start.x, 178 - 3.6, accuracy: 0.001)
         XCTAssertEqual(abs(straight.start.y - straight.end.y), 12, accuracy: 0.001)
 
         // Bateria → sistema acaba a subir: a ponta fica acima das hastes.
@@ -157,14 +157,15 @@ final class PanelCopyTests: XCTestCase {
     }
 
     func testAsArestasVaoDePortaAPorta() {
+        let gap = FlowLayout.portGap + 0.001
         for edge in FlowEdgeKind.allCases {
             let curve = FlowLayout.curve(edge)
             let from = FlowLayout.frame(of: edge.from), to = FlowLayout.frame(of: edge.to)
-            XCTAssertTrue(from.insetBy(dx: -0.001, dy: -0.001).contains(curve.p0), "\(edge) não sai do nó de origem")
-            XCTAssertTrue(to.insetBy(dx: -0.001, dy: -0.001).contains(curve.p3), "\(edge) não chega ao nó de destino")
+            XCTAssertTrue(from.insetBy(dx: -gap, dy: -gap).contains(curve.p0), "\(edge) não sai do nó de origem")
+            XCTAssertTrue(to.insetBy(dx: -gap, dy: -gap).contains(curve.p3), "\(edge) não chega ao nó de destino")
         }
         XCTAssertEqual(FlowLayout.edges(hasBattery: false), [.adapterToSystem])
-        XCTAssertEqual(FlowLayout.height(hasBattery: false), 48)
+        XCTAssertEqual(FlowLayout.height(hasBattery: false), 52)
     }
 }
 
