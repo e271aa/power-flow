@@ -72,54 +72,17 @@ final class ModelFixTests: XCTestCase {
     // MARK: - Reduzir Movimento
 
     /// O bug: a app ignorava a definição e as partículas continuavam.
-    func testReduzirMovimentoTiraAsParticulasEMantemOResto() {
-        let moving = EdgeFlow(watts: 30, reduceMotion: false)
-        let still = EdgeFlow(watts: 30, reduceMotion: true)
-
-        XCTAssertTrue(moving.hasParticles)
-        XCTAssertFalse(still.hasParticles)
-        XCTAssertTrue(still.isActive)
-        XCTAssertEqual(still.tubeWidth, moving.tubeWidth)
-        XCTAssertEqual(still.chevronSize, moving.chevronSize)
+    func testReduzirMovimentoTiraAsParticulas() {
+        XCTAssertTrue(EdgeFlow(watts: 30, reduceMotion: false).hasParticles)
+        XCTAssertFalse(EdgeFlow(watts: 30, reduceMotion: true).hasParticles)
+        XCTAssertFalse(EdgeFlow(watts: 30, isLit: false, reduceMotion: false).hasParticles)
     }
 
-    /// As fórmulas do handoff: k = √(min(W, 70) / 70) e sw = 2,5 + 9·k.
-    func testAsArestasSeguemAsFormulasDoHandoff() {
-        let full = EdgeFlow(watts: 70, reduceMotion: false)
-        XCTAssertEqual(full.tubeWidth, 11.5, accuracy: 0.001)
-        XCTAssertEqual(full.coreWidth, 2.98, accuracy: 0.001)
-        XCTAssertEqual(full.chevronSize, 7.05, accuracy: 0.001)
-        XCTAssertEqual(full.particleDiameter, 8.05, accuracy: 0.001)
-        XCTAssertEqual(full.particleSpeed, 60, accuracy: 0.001)
-
-        // Acima de 70 W a espessura já não cresce.
-        XCTAssertEqual(EdgeFlow(watts: 140, reduceMotion: false).tubeWidth, 11.5, accuracy: 0.001)
-
-        let quarter = EdgeFlow(watts: 17.5, reduceMotion: false)
-        XCTAssertEqual(quarter.tubeWidth, 7, accuracy: 0.001)
-        XCTAssertEqual(quarter.particleSpeed, 37, accuracy: 0.001)
-
-        // As partículas nunca ficam abaixo de 4 pt: com menos não se viam.
-        XCTAssertEqual(EdgeFlow(watts: 1, reduceMotion: false).particleDiameter, 4, accuracy: 0.001)
-        // E ficam sempre dentro do tubo e mais largas do que o núcleo.
-        for watts in [0.5, 5, 12, 36, 70] {
-            let flow = EdgeFlow(watts: watts, reduceMotion: false)
-            XCTAssertGreaterThan(flow.particleDiameter, flow.coreWidth + 1.5, "\(watts) W")
-            XCTAssertLessThanOrEqual(flow.particleDiameter, max(flow.tubeWidth, 4), "\(watts) W")
-        }
-    }
-
-    func testArestaSemCaudalFicaApagada() {
-        let idle = EdgeFlow(watts: 0.1, reduceMotion: false)
-        XCTAssertFalse(idle.isActive)
-        XCTAssertFalse(idle.hasParticles)
-    }
-
-    /// A estabilizar nenhum caudal é de confiança: as arestas ficam em trilho.
-    func testAEstabilizarNenhumaArestaAcende() {
-        let flow = EdgeFlow(watts: 30, isSuppressed: true, reduceMotion: false)
-        XCTAssertFalse(flow.isActive)
-        XCTAssertFalse(flow.hasParticles)
+    /// A velocidade cresce com a raiz do caudal e pára nos 70 W.
+    func testAVelocidadeSegueOCaudal() {
+        XCTAssertEqual(EdgeFlow(watts: 17.5, reduceMotion: false).particleSpeed, 37, accuracy: 0.001)
+        XCTAssertEqual(EdgeFlow(watts: 70, reduceMotion: false).particleSpeed, 60, accuracy: 0.001)
+        XCTAssertEqual(EdgeFlow(watts: 140, reduceMotion: false).particleSpeed, 60, accuracy: 0.001)
     }
 
     // MARK: - Os dois ritmos de amostragem

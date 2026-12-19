@@ -44,6 +44,8 @@ struct PFType {
 
     static let display = PFType(size: 40, weight: .semibold, lineHeight: PFFont.LineHeight.display, design: .rounded)
     static let value = PFType(size: 15, weight: .semibold, lineHeight: PFFont.LineHeight.value, design: .rounded)
+    /// A percentagem no mosaico da bateria.
+    static let tile = PFType(size: 26, weight: .semibold, lineHeight: 30, design: .rounded)
     static let title = PFType(size: 13, weight: .semibold, lineHeight: PFFont.LineHeight.title)
     /// Um valor ao lado de um rótulo: repartição e apps.
     static let number = PFType(size: 13, weight: .semibold, lineHeight: PFFont.LineHeight.title, design: .rounded)
@@ -70,15 +72,32 @@ extension View {
     }
 
     /// Um grupo do painel: cartão com a largura toda, sem linhas a separar.
-    func pfCard(vertical: CGFloat = PFSpace.cardPadding) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PFRadius.card, style: .continuous)
-        return padding(.vertical, vertical)
+    func pfCard(vertical: CGFloat = PFSpace.cardPadding, tint: Color? = nil) -> some View {
+        padding(.vertical, vertical)
             .padding(.horizontal, PFSpace.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                shape.fill(PFColor.node)
-                shape.strokeBorder(PFColor.nodeBorder, lineWidth: 1)
+            // A cor assenta no fundo do painel: sobre o cinzento do cartão ficava baça.
+            .pfCardBackground { if let tint { PFColor.bg; tint } }
+    }
+
+    /// Um mosaico: enche o espaço que lhe dão, com `decoration` por trás do conteúdo.
+    func pfTile<Decoration: View>(@ViewBuilder _ decoration: () -> Decoration = { EmptyView() }) -> some View {
+        padding(PFSpace.cardPadding)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .pfCardBackground(decoration)
+    }
+
+    private func pfCardBackground<Decoration: View>(@ViewBuilder _ decoration: () -> Decoration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: PFRadius.card, style: .continuous)
+        let decoration = decoration()
+        return background {
+            ZStack(alignment: .leading) {
+                PFColor.node
+                decoration
             }
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(PFColor.nodeBorder, lineWidth: 1) }
+        }
     }
 }
 
@@ -109,6 +128,8 @@ enum PFSpace {
 
     /// Margem do popover, dos dois lados dos cartões.
     static let popoverMargin: CGFloat = 12
+    /// Entre mosaicos.
+    static let tileGap: CGFloat = 10
     /// Margem dentro de um cartão. O gráfico tem 328 pt: 380 − 2 × 12 − 2 × 14.
     static let cardPadding: CGFloat = 14
     /// Altura das linhas clicáveis.
@@ -119,11 +140,9 @@ enum PFSpace {
 /// Raios (`.continuous`).
 enum PFRadius {
     static let popover: CGFloat = 12
-    static let card: CGFloat = 14
+    static let card: CGFloat = 16
     static let menu: CGFloat = 9
-    static let banner: CGFloat = 14
+    static let banner: CGFloat = 16
     static let button: CGFloat = 6
     static let segment: CGFloat = 5
-    static let breakdownBar: CGFloat = 4
-    static let appBar: CGFloat = 2
 }

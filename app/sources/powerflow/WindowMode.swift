@@ -73,7 +73,7 @@ final class WindowModeDelegate: NSObject, NSApplicationDelegate {
             root = AnyView(PanelView(monitor: monitor, navigation: PanelNavigation(), apps: AppEnergyModel()))
         }
 
-        let hosting = NSHostingController(rootView: root)
+        let hosting = NSHostingController(rootView: root.environment(\.forceReduceMotion, options.reduceMotion))
         hosting.sizingOptions = .preferredContentSize
 
         let window = NSWindow(contentViewController: hosting)

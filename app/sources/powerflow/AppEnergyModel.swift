@@ -1,7 +1,7 @@
 import AppKit
 import PowerFlowCore
 
-/// O amostrador de energia por app, ligado só enquanto a vista Apps está à vista.
+/// O amostrador de energia por app, ligado só enquanto o painel está aberto.
 ///
 /// Vive tanto como a app: a janela de 5 min sobrevive a fechar o painel, e
 /// ao reabrir dentro dela a média sai logo da primeira leitura (os contadores

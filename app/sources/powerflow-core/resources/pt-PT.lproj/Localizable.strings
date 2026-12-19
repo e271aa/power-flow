@@ -53,10 +53,9 @@
 "vo_flow_bat_sys" = "Da bateria para o sistema: %@";
 
 /* ── Repartição ── */
-"bd_title" = "Onde se gasta";
-"bd_soc" = "SoC (CPU/GPU)";
+"bd_soc" = "SoC";
 "bd_main" = "Ecrã e I/O";
-"bd_rest" = "Resto da placa";
+"bd_rest" = "Resto";
 "bd_byapp" = "Por app";
 "bd_rest_note" = "Resto: memória, SSD, rádios e perdas de conversão.";
 
@@ -140,7 +139,7 @@
 
 /* ── Primeiro arranque ── */
 "f_title" = "O que estás a ver";
-"f_body" = "Para onde vai a energia do Mac, em watts. A espessura de cada ligação é o caudal; a seta, o sentido.";
+"f_body" = "Para onde vai a energia do Mac, em watts. A energia corre da esquerda para a direita; quanto mais grossa a faixa, mais watts.";
 "f_ad" = "o que entra pelo adaptador";
 "f_bat" = "o que entra ou sai da bateria";
 "f_sys" = "o que o sistema gasta";

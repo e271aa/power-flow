@@ -288,7 +288,7 @@ final class MotionProbe {
         let distinct = Set(heights.map { Int(($0 * 2).rounded()) }).count
 
         // Depois do primeiro passo, que mede a velocidade, as partículas param.
-        FlowLayerHost.freezesParticles = true
+        RiverLayerHost.freezesParticles = true
 
         var line = String(format: "%2d %-48@ %3d fotogramas · píxeis: mudança %.4f · assenta %4.0f ms · metade %@ · %2d fotogramas diferentes",
                           index + 1, step.name as NSString, frames.count, total, settled * 1000,
@@ -319,12 +319,12 @@ final class MotionProbe {
             }
             guard Set(samples).count > 1 else { continue }
             let end = (samples.lastIndex { $0 != samples.last } ?? 0) + 2
-            log("     \(name) [opacidade/\(name.hasSuffix("chevron") ? "escala" : "tubo"), de 50 em 50 ms]: "
+            log("     \(name) [opacidade/altura, de 50 em 50 ms]: "
                 + samples.prefix(end).joined(separator: " "))
         }
         // A velocidade das partículas, da fase do tracejado: pontos por segundo.
         if index == 0 {
-            for name in edgeNames where !name.hasSuffix("chevron") {
+            for name in edgeNames {
                 let phases = after.compactMap { frame in frame.edges[name].map { (frame.time, $0[2]) } }
                 var travelled = 0.0
                 for (a, b) in zip(phases, phases.dropFirst()) {
@@ -638,18 +638,15 @@ struct ProbePanel: View {
     }
 }
 
-/// O que as camadas das arestas estão a apresentar (`FlowLayerHost`). O
+/// O que as camadas das faixas estão a apresentar (`RiverLayerHost`). O
 /// `render(in:)` não desenha camadas com máscara, por isso lêem-se os valores.
 @MainActor
 enum FlowProbe {
     static func sample(in view: NSView) -> [String: [Double]] {
         var found: [String: [Double]] = [:]
         func walk(_ view: NSView) {
-            if let host = view as? FlowLayerHost {
-                for (edge, values) in host.presented {
-                    let name = "\(edge)".replacingOccurrences(of: "To", with: "→") + (host.part == .edges ? "" : " chevron")
-                    found[name] = values
-                }
+            if let host = view as? RiverLayerHost {
+                for (id, values) in host.presented { found["\(id.from)→\(id.to)"] = values }
             }
             view.subviews.forEach(walk)
         }

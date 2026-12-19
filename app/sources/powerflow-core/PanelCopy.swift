@@ -142,7 +142,7 @@ public struct PanelCopy: Equatable, Sendable {
         var flows: [FlowEdgeKind: String] = [:]
         var sentences = [voAdapter, voSystem] + [voBattery].compactMap { $0 }
         if !settling {
-            for edge in FlowLayout.edges(hasBattery: panel.showsBattery) {
+            for edge in FlowEdgeKind.allCases {
                 let watts = snapshot.watts(on: edge)
                 guard watts > PanelState.edgeThreshold else { continue }
                 let key: String

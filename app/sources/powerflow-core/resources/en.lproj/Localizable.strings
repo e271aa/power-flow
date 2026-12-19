@@ -53,10 +53,9 @@
 "vo_flow_bat_sys" = "Battery to system: %@";
 
 /* ── Repartição ── */
-"bd_title" = "Where it goes";
-"bd_soc" = "SoC (CPU/GPU)";
+"bd_soc" = "SoC";
 "bd_main" = "Display & I/O";
-"bd_rest" = "Rest of board";
+"bd_rest" = "Rest";
 "bd_byapp" = "By app";
 "bd_rest_note" = "Rest: memory, SSD, radios and conversion losses.";
 
@@ -140,7 +139,7 @@
 
 /* ── Primeiro arranque ── */
 "f_title" = "What you’re looking at";
-"f_body" = "Where your Mac’s power goes, in watts. Each link’s thickness is the flow; the arrow is its direction.";
+"f_body" = "Where your Mac’s power goes, in watts. Power runs left to right; the thicker the band, the more watts.";
 "f_ad" = "what comes in from the adapter";
 "f_bat" = "what goes into or out of the battery";
 "f_sys" = "what the system uses";

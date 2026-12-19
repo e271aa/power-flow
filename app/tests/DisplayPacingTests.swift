@@ -65,10 +65,16 @@ final class DisplayPacingTests: XCTestCase {
     }
 
     func testArestaAEsperaContinuaAcesaNoDesenho() {
-        XCTAssertFalse(EdgeFlow(watts: 0.05, reduceMotion: false).isActive)
-        XCTAssertTrue(EdgeFlow(watts: 0.05, isHeld: true, reduceMotion: false).isActive)
-        XCTAssertFalse(EdgeFlow(watts: 0.05, isSuppressed: true, isHeld: true, reduceMotion: false).isActive,
-                       "a estabilizar nenhuma aresta acende")
+        var snapshot = PanelFixture.optimized.snapshot
+        func showsCharge() -> Bool {
+            RiverLayout(snapshot: snapshot, panel: PanelState(snapshot: snapshot, sensorsAvailable: true))
+                .ribbons.contains { $0.id.to == .battery }
+        }
+        XCTAssertFalse(showsCharge())
+        snapshot.heldEdges = [.adapterToBattery]
+        XCTAssertTrue(showsCharge())
+        snapshot.isSettled = false
+        XCTAssertFalse(showsCharge(), "a estabilizar nenhuma aresta acende")
     }
 
     // MARK: - PublishGate

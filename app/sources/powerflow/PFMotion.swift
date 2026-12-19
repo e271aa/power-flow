@@ -7,7 +7,7 @@ import SwiftUI
 /// que muda a cada leitura foi a causa de E1, e voltou a medir-se na Fase 11
 /// (os números com `.numericText()` levavam o painel aberto a 33 % de CPU, a
 /// largura das fatias a +10 pontos). O que muda a cada leitura e anima — a
-/// espessura das arestas — anima no Core Animation (`FlowLayers`).
+/// forma das faixas — anima no Core Animation (`RiverLayers`).
 enum PFMotion {
     /// Fim da estabilização: `fg2` → `fg`.
     static let settleInk = Animation.easeOut(duration: 0.3)

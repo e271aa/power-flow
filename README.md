@@ -54,7 +54,7 @@ one thing: the flow of power, in watts.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/panel-light.png">
-  <img alt="The PowerFlow panel while charging: 36.1 W in use, 65 W from the adapter, 28.9 W into the battery, with the split by component and a 2-minute history" src="docs/images/panel-light.png" width="360">
+  <img alt="The PowerFlow panel while charging: 36.1 W in use, 65 W from the adapter, 28.9 W into the battery, drawn as bands from the source to each component, with battery and app tiles and a 2-minute history" src="docs/images/panel-light.png" width="360">
 </picture>
 </div>
 
@@ -62,9 +62,9 @@ one thing: the flow of power, in watts.
 
 | | |
 |---|---|
-| **Live flow** | Adapter, battery and system as a diagram, with watts on each node. A link's thickness is the flow and its arrow the direction, so it reads without animation. |
-| **Where it goes** | The system total split into SoC (CPU and GPU), display & I/O, and the rest of the board. The rest is computed, not measured, and says so. |
-| **Energy by app** | The top five apps over the last five minutes, plus "System & other". Per-app values are estimates and are marked as such. |
+| **Live flow** | A river from the source on the left, through the system, to where the power goes on the right, with watts at each end. The thicker the band, the more watts, so it reads without animation. |
+| **Where it goes** | The river's right bank: the system total split into SoC (CPU and GPU), display & I/O, and the rest of the board. The rest is computed, not measured; hover over it to see what it includes. |
+| **Energy by app** | The top three apps on a tile; one click opens the top five over the last five minutes, plus "System & other". Per-app values are estimates and are marked as such. |
 | **Battery** | Charge, health, cycles, temperature, adapter, time to full or time left, and why it is not charging. |
 | **The battery is helping** | When the adapter cannot keep up, the panel says so in plain words: what the Mac needs, what the adapter gives, and what to do. |
 | **History** | 2 minutes, 1 hour and 24 hours. The last 24 hours are kept on disk, so quitting does not lose them. |
@@ -124,7 +124,7 @@ it to open the panel; right-click for Settings, About and Quit.
 ### Designed for
 
 - **Apple Silicon Macs on macOS 13 or later.** MacBooks, and Macs without a
-  battery (Mac mini, Mac Studio): there the battery node and battery details
+  battery (Mac mini, Mac Studio): there the battery tile and battery details
   are left out.
 - **One number first.** What you are using now, and where it comes from, read
   before anything else.
@@ -135,8 +135,8 @@ it to open the panel; right-click for Settings, About and Quit.
 - **Honesty about what is not measured.** The rest of the board, "System &
   other" and per-app values are labelled as remainders or estimates.
 - **Reading it still.** The direction and size of every flow show without
-  motion and without relying on colour alone. Every node and flow has a
-  VoiceOver label.
+  motion and without relying on colour alone. Every end of the
+  river has a VoiceOver label.
 
 ## How it measures
 

@@ -75,7 +75,7 @@ enum Snapshotter {
             let monitor = PowerMonitor()
             monitor.setFastSampling(true)
             let model = AppEnergyModel()
-            if options.route == .apps { model.start(monitor: monitor) }
+            if options.route != .battery { model.start(monitor: monitor) }
 
             // Deixar o histórico encher, senão o gráfico sai vazio.
             let deadline = Date().addingTimeInterval(options.warmUpSeconds)

@@ -154,13 +154,13 @@ extension StatusItemController {
         after(navigated + 3.5) {
             check(self.navigation?.route == .main && self.popover?.isShown == true,
                   "⌘[ volta ao nível 1 sem fechar o painel")
-            check(!self.apps.isSampling, "de volta ao nível 1: o amostrador por app parou")
-            // Fechar o painel com a vista Apps aberta também o pára.
+            check(self.apps.isSampling, "de volta ao nível 1: o amostrador por app continua, para o mosaico")
+            // Fechar o painel com a vista Apps aberta pára-o.
             act("push «Por app» outra vez")
             self.navigation?.push(.apps, reduceMotion: reduceMotion)
         }
         after(navigated + 4.0) {
-            check(self.apps.isSampling, "«Por app» outra vez: o amostrador volta a ligar")
+            check(self.apps.isSampling, "«Por app» outra vez: o amostrador continua ligado")
         }
 
         // As Definições chegam ao monitor e ao item pelo `UserDefaults`, como
@@ -386,9 +386,9 @@ extension StatusItemController {
         return Self.particleHosts(in: root).flatMap(\.particlePhases)
     }
 
-    private static func particleHosts(in view: NSView) -> [FlowLayerHost] {
+    private static func particleHosts(in view: NSView) -> [RiverLayerHost] {
         var found = view.subviews.flatMap { particleHosts(in: $0) }
-        if let host = view as? FlowLayerHost { found.append(host) }
+        if let host = view as? RiverLayerHost { found.append(host) }
         return found
     }
 }

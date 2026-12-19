@@ -143,29 +143,80 @@ final class PanelCopyTests: XCTestCase {
 
     // MARK: - Geometria
 
-    func testOChevronApontaNoSentidoDoCaudal() {
-        // Adaptador → sistema é uma reta para a direita: a ponta fica à frente das hastes.
-        let straight = FlowLayout.chevron(on: FlowLayout.curve(.adapterToSystem), size: 6)
-        XCTAssertEqual(straight.tip.x, 178 + 3, accuracy: 0.001)
-        XCTAssertEqual(straight.tip.y, 26, accuracy: 0.001)
-        XCTAssertEqual(straight.start.x, 178 - 3.6, accuracy: 0.001)
-        XCTAssertEqual(abs(straight.start.y - straight.end.y), 12, accuracy: 0.001)
-
-        // Bateria → sistema acaba a subir: a ponta fica acima das hastes.
-        let rising = FlowLayout.chevron(on: FlowLayout.curve(.batteryToSystem), size: 6)
-        XCTAssertLessThan(rising.tip.y, min(rising.start.y, rising.end.y))
+    private func river(_ fixture: PanelFixture, _ change: (inout PowerSnapshot) -> Void = { _ in }) -> RiverLayout {
+        var snapshot = fixture.snapshot
+        change(&snapshot)
+        return RiverLayout(snapshot: snapshot, panel: PanelState(snapshot: snapshot, sensorsAvailable: true))
     }
 
-    func testAsArestasVaoDePortaAPorta() {
-        let gap = FlowLayout.portGap + 0.001
-        for edge in FlowEdgeKind.allCases {
-            let curve = FlowLayout.curve(edge)
-            let from = FlowLayout.frame(of: edge.from), to = FlowLayout.frame(of: edge.to)
-            XCTAssertTrue(from.insetBy(dx: -gap, dy: -gap).contains(curve.p0), "\(edge) não sai do nó de origem")
-            XCTAssertTrue(to.insetBy(dx: -gap, dy: -gap).contains(curve.p3), "\(edge) não chega ao nó de destino")
+    /// Nada se cria nem se perde: cada barra tem a altura do que entra nela e do que dela sai.
+    /// E nenhuma sai da área nem tapa a vizinha.
+    func testORioConservaAEspessura() {
+        for fixture in PanelFixture.allCases where fixture != .unavailable {
+            let layout = river(fixture)
+            for bar in layout.bars {
+                let into = layout.ribbons.filter { $0.id.to == bar.node && $0.end.x == bar.frame.minX }
+                let out = layout.ribbons.filter { $0.id.from == bar.node && $0.start.x == bar.frame.maxX }
+                for side in [into, out] where !side.isEmpty {
+                    XCTAssertEqual(side.reduce(0) { $0 + $1.thickness }, bar.frame.height, accuracy: 0.001,
+                                   "\(fixture) \(bar.node)")
+                }
+                XCTAssertGreaterThanOrEqual(bar.frame.minY, -0.001, "\(fixture) \(bar.node)")
+                XCTAssertLessThanOrEqual(bar.frame.maxY, layout.height + 0.001, "\(fixture) \(bar.node)")
+            }
+            for (i, a) in layout.bars.enumerated() {
+                for b in layout.bars[(i + 1)...] { XCTAssertFalse(a.frame.intersects(b.frame), "\(fixture)") }
+            }
         }
-        XCTAssertEqual(FlowLayout.edges(hasBattery: false), [.adapterToSystem])
-        XCTAssertEqual(FlowLayout.height(hasBattery: false), 52)
+    }
+
+    /// Os rótulos cabem na área, não se tapam uns aos outros e nenhuma barra lhes passa por cima.
+    func testOsRotulosDoRioTemSitioLivre() {
+        for fixture in PanelFixture.allCases where fixture != .unavailable {
+            let layout = river(fixture)
+            let area = CGRect(x: 0, y: 0, width: RiverLayout.width, height: layout.height)
+            for (i, a) in layout.labels.enumerated() {
+                XCTAssertTrue(area.contains(a.frame), "\(fixture) \(a.node)")
+                for b in layout.labels[(i + 1)...] { XCTAssertFalse(a.frame.intersects(b.frame), "\(fixture) \(a.node)/\(b.node)") }
+                for bar in layout.bars { XCTAssertFalse(a.frame.intersects(bar.frame), "\(fixture) \(a.node)/\(bar.node)") }
+            }
+        }
+    }
+
+    func testAsPontasDoRioSeguemOEstado() {
+        XCTAssertEqual(river(.charging).bars.map(\.node), [.adapter, .system, .battery, .soc, .mainRail, .other])
+        XCTAssertEqual(river(.charging).labels[0].watts, 65.0, accuracy: 0.001)
+        XCTAssertEqual(river(.assist).bars.map(\.node), [.adapter, .battery, .system, .soc, .mainRail, .other])
+        XCTAssertEqual(river(.battery).bars.map(\.node), [.battery, .system, .soc, .mainRail, .other])
+        // A bateria parada fica fora do rio, e o rio fica mais baixo.
+        XCTAssertFalse(river(.optimized).bars.contains { $0.node == .battery })
+        XCTAssertLessThan(river(.optimized).height, river(.charging).height)
+        // Sem leitura do SoC o rio acaba no sistema.
+        XCTAssertEqual(river(.charging) { $0.socPower = nil }.bars.map(\.node), [.adapter, .system, .battery])
+        // A estabilizar vê-se só o leito.
+        XCTAssertTrue(river(.warming).ribbons.allSatisfy { !$0.isLit })
+        XCTAssertTrue(river(.charging).ribbons.allSatisfy(\.isLit))
+    }
+
+    /// A aresta retida 1 s não pode pôr a bateria dos dois lados.
+    func testABateriaSoEstaDeUmLado() {
+        let layout = river(.assist) { $0.heldEdges = [.adapterToBattery] }
+        XCTAssertEqual(layout.bars.filter { $0.node == .battery }.count, 1)
+        XCTAssertFalse(layout.ribbons.contains { $0.id.to == .battery })
+    }
+
+    /// Com quase tudo a ir para a bateria, a faixa da carga passa por baixo do sistema.
+    func testACargaNaoAtravessaOSistema() throws {
+        for (adapter, system) in [(65.0, 6.0), (65, 36), (30, 28), (140, 8)] {
+            let layout = river(.charging) {
+                $0.adapterInput = adapter; $0.systemTotal = system
+                $0.socPower = system * 0.3; $0.mainRailPower = system * 0.3
+            }
+            let charge = try XCTUnwrap(layout.ribbons.first { $0.id.to == .battery })
+            let bar = try XCTUnwrap(layout.bars.first { $0.node == .system })
+            XCTAssertLessThanOrEqual(bar.frame.maxY, min(charge.start.y, charge.end.y) + 0.001, "\(adapter)/\(system)")
+            XCTAssertLessThanOrEqual(charge.end.y + charge.thickness, layout.height + 0.001, "\(adapter)/\(system)")
+        }
     }
 }
 

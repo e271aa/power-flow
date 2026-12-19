@@ -34,10 +34,8 @@ struct PanelView: View {
         // Com Reduzir transparência o sistema já tira a translucidez ao popover;
         // o fundo passa a ser o `bg` do tema, como pede o handoff.
         .background(reduceTransparency ? PFColor.bg : Color.clear)
-        // O amostrador por app só corre com a vista Apps à vista.
-        .onChange(of: navigation.route) { route in
-            if route == .apps { apps.start(monitor: monitor) } else { apps.stop() }
-        }
+        // O amostrador por app corre com o painel aberto; quem o fecha, para-o.
+        .onAppear { apps.start(monitor: monitor) }
     }
 }
 
@@ -75,14 +73,14 @@ struct PanelScreen: View {
     let back: () -> Void
     /// Fixa o período do histórico. Serve o `--snapshot`.
     var historyPeriod: HistoryPeriod?
-    /// Mostra o cartão de primeiro arranque em vez da repartição e do histórico.
+    /// Mostra o cartão de primeiro arranque em vez dos mosaicos e do histórico.
     var firstRun = false
     var dismissFirstRun: () -> Void = {}
 
     var body: some View {
         switch route {
         case .main:
-            PanelContent(snapshot: snapshot, panel: panel, history: history, open: open,
+            PanelContent(snapshot: snapshot, panel: panel, history: history, apps: apps, open: open,
                          historyPeriod: historyPeriod, firstRun: firstRun,
                          dismissFirstRun: dismissFirstRun)
         case .battery:
@@ -100,6 +98,7 @@ struct PanelContent: View {
     let snapshot: PowerSnapshot
     let panel: PanelState
     let history: HistoryStore
+    let apps: AppsInput
     let open: (PanelRoute) -> Void
     var historyPeriod: HistoryPeriod?
     var firstRun = false
@@ -114,61 +113,42 @@ struct PanelContent: View {
     var body: some View {
         let copy = PanelCopy(snapshot: snapshot, panel: panel)
 
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: PFSpace.tileGap) {
             if panel.kind == .unavailable {
                 UnavailableView(battery: snapshot.battery.isPresent
                                     ? BatteryCopy(snapshot: snapshot, panel: panel) : nil,
                                 openBattery: { open(.battery) })
             } else {
-                PanelHeader(copy: copy, origin: panel.origin)
-
-                if panel.kind == .settling {
-                    SettlingBar(remaining: snapshot.settleRemaining)
-                        .padding(EdgeInsets(top: -4, leading: PFSpace.popoverMargin,
-                                            bottom: PFSpace.m, trailing: PFSpace.popoverMargin))
-                        .transition(.opacity)
-                }
+                PanelHeader(copy: copy, origin: panel.origin,
+                            settleRemaining: panel.kind == .settling ? snapshot.settleRemaining : nil)
 
                 if let banner = copy.banner {
                     PanelBanner(banner: banner)
-                        .padding(EdgeInsets(top: 0, leading: PFSpace.popoverMargin,
-                                            bottom: PFSpace.m, trailing: PFSpace.popoverMargin))
                         // Com Reduzir Movimento o resto não se mexe: o aviso só aparece.
                         .transition(reduceMotion ? .opacity.animation(PFMotion.reducedFade) : .opacity)
                 }
 
-                // Na primeira vez: cabeçalho, cartão e diagrama, e mais nada.
+                // Na primeira vez: cabeçalho, cartão e rio, e mais nada.
                 if firstRun {
                     FirstRunCard(showsBattery: panel.showsBattery, dismiss: dismissFirstRun)
-                        .padding(EdgeInsets(top: 0, leading: PFSpace.popoverMargin,
-                                            bottom: PFSpace.m, trailing: PFSpace.popoverMargin))
                 }
 
-                FlowDiagram(snapshot: snapshot, panel: panel, copy: copy,
-                            openBattery: { open(.battery) })
-                    .padding(EdgeInsets(top: PFSpace.xs, leading: PFSpace.popoverMargin,
-                                        bottom: PFSpace.m, trailing: PFSpace.popoverMargin))
+                RiverView(snapshot: snapshot, panel: panel, copy: copy)
+                    .padding(.vertical, PFSpace.xs)
 
                 if !firstRun {
-                    breakdownAndHistory
+                    PanelTiles(battery: panel.showsBattery ? BatteryCopy(snapshot: snapshot, panel: panel) : nil,
+                               panel: copy, apps: apps, open: open)
+                    HistorySection(store: history, now: snapshot.timestamp, forcedPeriod: historyPeriod).pfCard()
                 }
             }
         }
+        .padding(panel.kind == .unavailable ? 0 : PFSpace.popoverMargin)
         .frame(width: Self.width, alignment: .leading)
         // O aviso e a barra de estabilização entram e saem com altura e
         // opacidade, ao ritmo da altura do painel. Só quando eles mudam.
         .animation(reduceMotion ? nil : PFMotion.layout, value: panel.banner)
         .animation(reduceMotion ? nil : PFMotion.layout, value: panel.kind == .settling)
-    }
-
-    @ViewBuilder private var breakdownAndHistory: some View {
-        VStack(spacing: PFSpace.s) {
-            if !snapshot.breakdown.isEmpty {
-                BreakdownView(slices: snapshot.breakdown, openApps: { open(.apps) }).pfCard()
-            }
-            HistorySection(store: history, now: snapshot.timestamp, forcedPeriod: historyPeriod).pfCard()
-        }
-        .padding([.horizontal, .bottom], PFSpace.popoverMargin)
     }
 }
 
@@ -178,9 +158,11 @@ struct PanelContent: View {
 private struct PanelHeader: View {
     let copy: PanelCopy
     let origin: PanelState.Origin
+    /// Só a estabilizar.
+    let settleRemaining: Double?
 
     /// Um ponto por fonte. A cor repete o que o texto ao lado já diz.
-    private var dots: [FlowNodeKind] {
+    private var dots: [RiverNode] {
         switch origin {
         case .mains, .adapter:    return [.adapter]
         case .battery:            return [.battery]
@@ -206,6 +188,7 @@ private struct PanelHeader: View {
                 Spacer(minLength: 0)
                 // O VoiceOver lê o número e a linha de estado seguidos; o botão vem depois.
                 PanelMenuButton()
+                    .padding(EdgeInsets(top: -PFSpace.xs, leading: 0, bottom: 0, trailing: -PFSpace.s))
                     .accessibilitySortPriority(1)
             }
 
@@ -227,9 +210,15 @@ private struct PanelHeader: View {
             .padding(.trailing, PFSpace.xs)
             .accessibilityElement(children: .combine)
             .accessibilitySortPriority(2)
+
+            if let settleRemaining {
+                SettlingBar(remaining: settleRemaining)
+                    .padding(.top, PFSpace.s)
+                    .transition(.opacity)
+            }
         }
         .accessibilityElement(children: .contain)
-        .padding(EdgeInsets(top: 14, leading: PFSpace.l, bottom: PFSpace.l, trailing: PFSpace.m))
+        .pfCard(vertical: PFSpace.m, tint: PFColor.blueSoft)
     }
 }
 
@@ -404,8 +393,8 @@ private struct PanelBanner: View {
 
 // MARK: - Primeiro arranque
 
-/// O cartão que explica o diagrama na primeira vez (secção G do handoff).
-/// «Percebi» grava `pf.firstRunDone` e faz aparecer a repartição e o histórico.
+/// O cartão que explica o rio na primeira vez (secção G do handoff).
+/// «Percebi» grava `pf.firstRunDone` e faz aparecer os mosaicos e o histórico.
 struct FirstRunCard: View {
     let showsBattery: Bool
     let dismiss: () -> Void
@@ -415,7 +404,7 @@ struct FirstRunCard: View {
     /// Se o último «Percebi» fechou o cartão com animação. Serve o `--panel-check`.
     @MainActor static var lastDismissal: Bool?
 
-    /// Fecha o cartão. Com o rato, o cartão sai e a repartição e o histórico
+    /// Fecha o cartão. Com o rato, o cartão sai e os mosaicos e o histórico
     /// entram em 0,25 s, ao ritmo da altura; pelo Return (D7b) ou com Reduzir
     /// Movimento, de uma vez.
     @MainActor
